@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 import torch
 from torch.utils.data import DataLoader
@@ -15,13 +16,17 @@ from src.config import (
 )
 from src.datasets.chest_xray_dataset import ChestXrayDataset
 from src.models.resnet_classifier import build_resnet18
+from src.utils.logger import get_logger
 from src.utils.metrics import compute_classification_metrics
 from src.utils.plotting import plot_confusion_matrix, plot_roc_curve
 from src.utils.transforms import get_eval_transforms
 
 def main():
+    log_file = LOG_DIR / f"evaluate_{datetime.now():%Y%m%d_%H%M%S}.log"
+    logger = get_logger("evaluate", log_file)
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Using device: {device}")
+    logger.info(f"Using device: {device}")
 
     test_dataset = ChestXrayDataset(TEST_DIR, transform=get_eval_transforms())
     test_loader = DataLoader(
@@ -30,11 +35,13 @@ def main():
         shuffle=False,
         num_workers=NUM_WORKERS,
     )
+    logger.info(f"Test samples: {len(test_dataset)}")
 
     model = build_resnet18(num_classes=len(CLASS_NAMES)).to(device)
     state_dict = torch.load(BEST_MODEL_PATH, map_location=device)
     model.load_state_dict(state_dict)
     model.eval()
+    logger.info(f"Loaded model from: {BEST_MODEL_PATH}")
 
     y_true = []
     y_pred = []
@@ -53,15 +60,16 @@ def main():
 
     metrics = compute_classification_metrics(y_true, y_pred, y_score, CLASS_NAMES)
 
-    print(f"Test Accuracy : {metrics['accuracy']:.4f}")
-    print(f"Test Precision: {metrics['precision']:.4f}")
-    print(f"Test Recall   : {metrics['recall']:.4f}")
-    print(f"Test F1-score : {metrics['f1']:.4f}")
-    print(f"Test ROC AUC  : {metrics['roc_auc']:.4f}")
-    print("Confusion Matrix:")
-    print(metrics["confusion_matrix"])
-    print("Classification Report:")
-    print(metrics["classification_report"])
+    logger.info(f"Test Accuracy : {metrics['accuracy']:.4f}")
+    logger.info(f"Test Precision: {metrics['precision']:.4f}")
+    logger.info(f"Test Recall   : {metrics['recall']:.4f}")
+    logger.info(f"Test F1-score : {metrics['f1']:.4f}")
+    logger.info(f"Test ROC AUC  : {metrics['roc_auc']:.4f}")
+    logger.info("Confusion Matrix:")
+    logger.info(str(metrics["confusion_matrix"]))
+    logger.info("Classification Report:")
+    for line in metrics["classification_report"].splitlines():
+        logger.info(line)
 
     plot_confusion_matrix(
         metrics["confusion_matrix"],
@@ -92,9 +100,9 @@ def main():
     with open(metrics_summary_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
 
-    print(f"Saved confusion matrix to: {CONFUSION_MATRIX_PATH}")
-    print(f"Saved ROC curve to: {ROC_CURVE_PATH}")
-    print(f"Saved metrics summary to: {metrics_summary_path}")
+    logger.info(f"Saved confusion matrix to: {CONFUSION_MATRIX_PATH}")
+    logger.info(f"Saved ROC curve to: {ROC_CURVE_PATH}")
+    logger.info(f"Saved metrics summary to: {metrics_summary_path}")
 
 if __name__ == "__main__":
     main()

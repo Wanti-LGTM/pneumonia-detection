@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# 虚拟环境
+.venv/
+
+# 数据集：体积大，且能由 scripts/ 下的脚本 + 固定随机种子重新生成
+data/
+
+# 模型权重：单个 42MB，不进版本控制
+models/
+
+# 训练产出：日志和指标入库（记录实验结果），图片和预测结果不入库
+outputs/figures/
+outputs/predictions/
+
+# 编辑器
+.vscode/
+.idea/

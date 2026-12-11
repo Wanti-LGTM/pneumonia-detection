@@ -1,0 +1,24 @@
+{
+  "accuracy": 0.9715,
+  "precision": 0.9756,
+  "recall": 0.9836,
+  "f1": 0.9796,
+  "roc_auc": 0.992,
+  "class_names": [
+    "NORMAL",
+    "PNEUMONIA"
+  ],
+  "confusion_matrix": [
+    [
+      250,
+      15
+    ],
+    [
+      10,
+      601
+    ]
+  ],
+  "best_model_path": "C:\\Users\\lenovo\\pneumonia_detection\\models\\checkpoints\\best_model.pth",
+  "confusion_matrix_path": "C:\\Users\\lenovo\\pneumonia_detection\\outputs\\figures\\confusion_matrix.png",
+  "roc_curve_path": "C:\\Users\\lenovo\\pneumonia_detection\\outputs\\figures\\roc_curve.png"
+}

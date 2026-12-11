@@ -1,11 +1,16 @@
-torch
-torchvision
-torchaudio
-numpy
-pandas
-matplotlib
-seaborn
-scikit-learn
-pillow
-opencv-python
-PyQt5
+# 依赖版本按开发环境（Python 3.11）锁定，保证别人 clone 后装出一致的环境。
+#
+# 当前是 CPU-only 环境。如果需要 GPU 版 PyTorch，先参照
+# https://pytorch.org/get-started/locally/ 选对应 CUDA 版本安装 torch 与 torchvision，
+# 再安装其余依赖。
+#
+# 已移除原清单里实际未使用的包：torchaudio、PyQt5（界面用的是标准库 tkinter）、
+# opencv-python、pandas、seaborn。
+
+torch==2.13.0
+torchvision==0.28.0
+
+numpy==2.4.6
+matplotlib==3.11.0
+scikit-learn==1.9.0
+pillow==12.3.0

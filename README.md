@@ -129,7 +129,7 @@ src/
   predict.py              single-image inference CLI
   datasets/               ImageFolder wrapper
   models/                 ResNet18 builder
-  utils/                  metrics, plotting, transforms, seeding
+  utils/                  metrics, plotting, transforms, seeding, logging
 scripts/
   split_by_patient.py     patient-level re-split with leakage self-check
   resplit_val.py          earlier image-level validation re-split (superseded, kept for reference)

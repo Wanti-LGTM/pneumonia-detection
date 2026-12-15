@@ -150,7 +150,6 @@ outputs/logs/             training history and metric summaries (committed on pu
 - No early stopping or learning-rate schedule.
 - Uses accuracy to select the checkpoint rather than a metric better suited to imbalanced
   screening (e.g. recall at a fixed precision, or F-beta).
-- No Grad-CAM or other interpretability output yet.
 - Trained on CPU, so the search over hyper-parameters is limited.
 
 ## Dataset

@@ -23,7 +23,7 @@ disease. This repo does three things about it:
 | Split strategy | Test accuracy | Test AUC |
 |---|---|---|
 | Image-level (official split) | 0.8413 | 0.9619 |
-| Patient-level (this repo) | **0.9715** | **0.9920** |
+| Patient-level (this repo, 2 runs) | **0.9715 / 0.9680** | **0.9920 / 0.9908** |
 
 The image-level result is *worse*, not better. The reason is that a validation set contaminated
 with patient overlap selects the wrong checkpoint: the model it picked scored 0.9834 on its
@@ -34,23 +34,30 @@ test accuracy by 13 points even though the validation number went *down*.
 
 Patient-level split, test set n = 876, threshold 0.5:
 
-| Metric | Value |
-|---|---|
-| Accuracy | 0.9715 |
-| Precision | 0.9756 |
-| Recall | 0.9836 |
-| F1 | 0.9796 |
-| ROC AUC | 0.9920 |
+Two independent runs of the same code on the same data (seed 42):
 
-Confusion matrix (rows: true, columns: predicted):
+| Metric | Run 1 | Run 2 |
+|---|---|---|
+| Accuracy | 0.9715 | 0.9680 |
+| Precision | 0.9756 | 0.9787 |
+| Recall | 0.9836 | 0.9755 |
+| F1 | 0.9796 | 0.9770 |
+| ROC AUC | 0.9920 | 0.9908 |
+
+The two runs differ by 0.35 points on accuracy and 0.0012 on AUC, which is run-to-run noise,
+not a real difference: PyTorch's multi-threaded CPU reductions are not bitwise deterministic
+even with a fixed seed, and `cudnn.deterministic` only covers GPU. Treat anything below roughly
+±0.4 accuracy points as noise.
+
+Confusion matrix of run 2 (rows: true, columns: predicted):
 
 |  | NORMAL | PNEUMONIA |
 |---|---|---|
-| NORMAL | 250 | 15 |
-| PNEUMONIA | 10 | 601 |
+| NORMAL | 252 | 13 |
+| PNEUMONIA | 15 | 596 |
 
 In a screening context recall matters more than precision: missing a pneumonia case is more
-costly than a false alarm. Recall is 0.9836 (10 missed out of 611).
+costly than a false alarm. Recall is 0.9755-0.9836 across the two runs (10-15 missed out of 611).
 
 ## Data split
 
